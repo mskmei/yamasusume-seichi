@@ -477,6 +477,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 
 /* ---------- Google My Map links ---------- */
 .mymaps { display: grid; gap: 8px; }
+.mmnote { margin: 6px 4px 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .olink.mm { padding-left: 50px; }
 .olink.mm svg:first-child { left: 15px; right: auto; width: 22px; height: 22px; margin-top: -11px; color: var(--accent); }
 .mmlink {

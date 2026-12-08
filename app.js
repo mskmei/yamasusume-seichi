@@ -125,8 +125,10 @@ function mymapList() {
   if (!(D.mymaps || []).length) return "";
   return `<div class="section-h"><h2>Google My Map</h2><span>${D.mymaps.length > 1 ? `${D.mymaps.length} 张地图` : "全部地点"} · 需要联网</span></div>
     <div class="mymaps">${D.mymaps.map((m) => `<a class="olink mm" href="${esc(m.url)}" target="_blank" rel="noopener">${ICON.map}<b>${esc(m.name)}</b>
-      <span>${m.regions ? `区域 ${regionRange(m.regions)}：${m.regions.map((id) => region(id)).filter(Boolean).map((r) => esc(r.name)).join("、")}` : "全部区域"}</span>${ICON.ext}</a>`).join("")}</div>`;
+      <span>${m.regions ? `区域 ${regionRange(m.regions)}：${m.regions.map((id) => region(id)).filter(Boolean).map((r) => esc(r.name)).join("、")}` : "全部区域"}</span>${ICON.ext}</a>`).join("")}</div>${mmNote()}`;
 }
+// optional small print under the map links (project.json "mymaps_note", e.g. who can open the maps)
+const mmNote = () => (D.mymaps_note ? `<p class="mmnote">${esc(D.mymaps_note)}</p>` : "");
 
 function spotRow(s, hl, extra) {
   const r = region(s.region);
@@ -254,7 +256,7 @@ function renderRegion(id) {
     ${warnBox(r.warn)}
     ${packMode() ? `<div class="pkbar" data-pk="${r.id}" data-pkv="bar"></div>` : ""}
     <div class="maps">${r.maps.map((m, i) => `<button class="mapbox" data-map="${i}"><img src="${m}" alt="区域地图" loading="lazy"><span class="zoom-hint">${i ? "起点周边" : "全图"} · 点击放大</span></button>`).join("")}</div>
-    ${mapsOf(r.id).map((m) => `<a class="mmlink" href="${esc(m.url)}" target="_blank" rel="noopener">${ICON.map}<span>在 Google My Map 中查看${(D.mymaps || []).length > 1 ? `<small>${esc(m.name)}</small>` : ""}</span>${ICON.ext}</a>`).join("")}
+    ${mapsOf(r.id).map((m) => `<a class="mmlink" href="${esc(m.url)}" target="_blank" rel="noopener">${ICON.map}<span>在 Google My Map 中查看${(D.mymaps || []).length > 1 ? `<small>${esc(m.name)}</small>` : ""}</span>${ICON.ext}</a>`).join("")}${mapsOf(r.id).length ? mmNote() : ""}
     ${r.tips.length ? `<details class="tips"><summary>交通 · 路线 · 提示</summary><dl>${r.tips.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>` : ""}
     <div class="section-h"><h2>地点</h2><span>${SF ? `只看 ${esc(SF)} · ${vis.length}/${r.spots.length} 个` : "按步行路线排序"}</span></div>
     ${seasonBar()}
