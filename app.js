@@ -587,7 +587,7 @@ const idb = (() => {
 // one-time copy of the photos in the old unprefixed database "seichi" (never deleted); only with MIGRATE
 async function migratePhotos() {
   if (!MIGRATE || !NS || store.get("migratedIdb", false)) return;
-  if ((await idb.keys()).length) { store.set("migratedIdb", true); return; }
+  const have = new Set(((await idb.keys()) || []).map(String)); // copy only what is missing: resumes an interrupted copy, never overwrites newer photos
   const old = await new Promise((ok) => {
     try {
       const r = indexedDB.open("seichi");
@@ -603,7 +603,7 @@ async function migratePhotos() {
       tx.oncomplete = () => ok(ks.result.map((k, i) => [k, vs.result[i]])); tx.onerror = () => no(tx.error);
     });
     let okAll = true;
-    for (const [k, v] of all) okAll = (await idb.put(k, v)) && okAll;
+    for (const [k, v] of all) if (!have.has(String(k))) okAll = (await idb.put(k, v)) && okAll;
     if (okAll) store.set("migratedIdb", true);
   } catch (e) { /* try again next time */ } finally { old.close(); }
 }
